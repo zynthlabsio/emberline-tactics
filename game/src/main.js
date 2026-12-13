@@ -1,0 +1,2 @@
+import{create}from'./world.js';import{render}from'./render.js';import{bind}from'./input.js';import{stage}from'./shots.js';
+const params=new URLSearchParams(location.search),seed=Number(params.get('seed')||1),shot=params.get('shot'),mission=shot==='cover'?1:shot==='boss'||shot==='victory'?2:0;let s=create(mission,seed);if(shot)stage(s,shot);else s.mode='title';window.__game=s;bind(s,()=>render(s));render(s);

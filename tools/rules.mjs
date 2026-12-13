@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import{create,useAbility,takeDamage,canAttack,collectShard,startPlayerTurn,finishMission,campaignNext}from'../game/src/world.js';
+let s=create(0),bram=s.heroes[2];bram.x=1;bram.y=5;s.enemies[0].x=3;s.enemies[0].y=4;s.enemies[1].x=3;s.enemies[1].y=5;s.enemies[0].hp=s.enemies[1].hp=12;
+assert.equal(useAbility(s,bram,'3',{x:2,y:5}),true);assert.deepEqual([s.enemies[0].hp,s.enemies[1].hp],[7,7]);assert.equal(bram.cd,4);
+s=create(0);const lyra=s.heroes[1];s.enemies[0].x=4;s.enemies[0].y=2;s.enemies[1].x=4;s.enemies[1].y=4;s.enemies[0].hp=s.enemies[1].hp=10;assert.equal(useAbility(s,lyra,'2'),true);assert.deepEqual([s.enemies[0].hp,s.enemies[1].hp],[4,4]);assert.equal(lyra.cd,3);
+s=create(0);let kael=s.heroes[0];assert.equal(useAbility(s,kael,'1'),true);assert.equal(takeDamage(s,kael,9),5);assert.equal(kael.hp,25);assert.equal(kael.armor,0);
+s=create(0);s.heroes[1].x=4;s.heroes[1].y=3;s.enemies[0].x=6;s.enemies[0].y=3;assert.equal(canAttack(s,s.heroes[1],s.enemies[0]),false,'rock blocks LOS');
+s=create(0);kael=s.heroes[0];kael.x=2;kael.y=2;assert.equal(takeDamage(s,kael,9),7,'forest gives +2 defense');s.embers[0].x=3;s.embers[0].y=1;kael.x=3;kael.y=1;kael.hp=20;assert.equal(collectShard(s,kael),true);assert.equal(kael.hp,24);assert.equal(s.score,50);s=create(0);kael=s.heroes[0];kael.x=4;kael.y=4;kael.hp=20;startPlayerTurn(s);assert.equal(kael.hp,17,'ember tile deals 3 at player turn start');
+s=create(0);s.score=1000;s.kills=5;s.shards=2;s.heroes[0].hp=10;finishMission(s);const next=campaignNext(s);assert.equal(next.mission,1);assert.equal(next.mode,'intro');assert.equal(next.score,s.score);assert.equal(next.kills,5);assert.equal(next.shards,2);assert.equal(next.heroes[0].hp,25);assert.equal(s.score,1175,'par bonus is applied once');assert.notDeepEqual(next.enemies.map(e=>e.role),s.enemies.map(e=>e.role));
+let finale=create(2);finishMission(finale);assert.equal(campaignNext(finale),finale);assert.equal(finale.mode,'victory');assert.equal(finale.won,true);
+console.log('RULES PASS: Ember Blast, Volley, Shield Wall mitigation, forest defense, rock LOS, shard reward, and campaign carry-over.');

@@ -1,0 +1,1 @@
+let ctx,muted=false;export function sound(freq=220){if(muted)return;try{ctx??=new AudioContext();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=freq;g.gain.value=.035;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.08)}catch{}}export function toggle(){muted=!muted;return muted}
